@@ -115,15 +115,7 @@
           </button>
         </nav>
 
-        <!-- Active Employee Card -->
-        <div class="px-4 pt-3">
-          <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3.5">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-500 mb-1">Pegawai Aktif</div>
-            <div id="sidebarActiveName" class="text-xs font-bold text-slate-900 truncate">-</div>
-            <div id="sidebarActiveNip" class="text-[11px] text-slate-500 mt-0.5 truncate">-</div>
-            <div id="sidebarActiveGol" class="mt-2 inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-700">-</div>
-          </div>
-        </div>
+
       </div>
 
       <!-- Import Excel Trigger -->
@@ -843,9 +835,7 @@
     function renderAll() {
       const emp = getActiveEmployee();
       document.getElementById('badgeEmpCount').textContent = state.employees.length;
-      document.getElementById('sidebarActiveName').textContent = getFullName(emp);
-      document.getElementById('sidebarActiveNip').textContent = 'NIP. ' + emp.nip;
-      document.getElementById('sidebarActiveGol').textContent = `${emp.pangkat} (${emp.golongan})`;
+
 
       const titles = {
         employees: ['Data Pegawai PNS', 'Pilih pegawai untuk menyusun dokumen Konversi, Akumulasi, dan Penetapan Angka Kredit.'],
