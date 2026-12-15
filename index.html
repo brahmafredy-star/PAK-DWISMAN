@@ -906,6 +906,41 @@
       return state.pakRecords[emp.nip];
     }
 
+    function getJabatanRank(jabatan) {
+      const j = String(jabatan || '').toUpperCase();
+      if (j.includes('AHLI UTAMA')) return 50;
+      if (j.includes('AHLI MADYA')) return 40;
+      if (j.includes('AHLI MUDA')) return 30;
+      if (j.includes('AHLI PERTAMA')) return 20;
+      if (j.includes('PENYELIA')) return 15;
+      if (j.includes('MAHIR') || j.includes('LANJUTAN')) return 12;
+      if (j.includes('TERAMPIL') || j.includes('PELAKSANA')) return 10;
+      return 5;
+    }
+
+    function getGolonganRank(golongan) {
+      const map = {
+        'IV/e': 17, 'IV/d': 16, 'IV/c': 15, 'IV/b': 14, 'IV/a': 13,
+        'III/d': 12, 'III/c': 11, 'III/b': 10, 'III/a': 9,
+        'II/d': 8, 'II/c': 7, 'II/b': 6, 'II/a': 5,
+        'I/d': 4, 'I/c': 3, 'I/b': 2, 'I/a': 1
+      };
+      return map[String(golongan || '').trim()] || 0;
+    }
+
+    function sortAndRenumberEmployees() {
+      state.employees.sort((a, b) => {
+        const jDiff = getJabatanRank(b.jabatan) - getJabatanRank(a.jabatan);
+        if (jDiff !== 0) return jDiff;
+        const gDiff = getGolonganRank(b.golongan) - getGolonganRank(a.golongan);
+        if (gDiff !== 0) return gDiff;
+        return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+      });
+      state.employees.forEach((e, idx) => {
+        e.no = idx + 1;
+      });
+    }
+
     function loadStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -932,6 +967,7 @@
           }
         }
       } catch (e) {}
+      sortAndRenumberEmployees();
     }
 
     function saveStorage() {
@@ -1010,6 +1046,7 @@
     }
 
     function renderEmployeeTable() {
+      sortAndRenumberEmployees();
       const q = state.search.toLowerCase().trim();
       const filtered = state.employees.filter(e => {
         if (q) {
@@ -2021,6 +2058,7 @@
         const targetName = target ? getFullName(target) : pendingDeleteNip;
         state.employees = state.employees.filter(x => x.nip !== pendingDeleteNip);
         delete state.pakRecords[pendingDeleteNip];
+        sortAndRenumberEmployees();
         if (state.activeNip === pendingDeleteNip) {
           state.activeNip = state.employees[0] ? state.employees[0].nip : '';
         }
@@ -2449,6 +2487,7 @@
         } else {
           state.employees.push(empObj);
         }
+        sortAndRenumberEmployees();
 
         const basePak = (editingEmpNip && state.pakRecords[editingEmpNip])
           ? JSON.parse(JSON.stringify(state.pakRecords[editingEmpNip]))
