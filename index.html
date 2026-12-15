@@ -8,6 +8,9 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -59,9 +62,69 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body class="bg-slate-100/70 text-slate-800 antialiased">
 
-  <div class="min-h-screen flex flex-col lg:flex-row">
+  <!-- ADMIN LOGIN SCREEN -->
+  <div id="loginScreen" class="no-print fixed inset-0 z-50 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden animate-fade-in">
+      <div class="bg-gradient-to-r from-indigo-600 to-violet-600 px-7 py-6 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center border border-white/20">
+            <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-base font-bold tracking-tight leading-tight">PENYUSUNAN PAK DWISMAN</h1>
+            <p class="text-xs text-indigo-100 mt-0.5">SMA Negeri 2 Abiansemal &bull; Portal Admin</p>
+          </div>
+        </div>
+      </div>
+
+      <form id="loginForm" class="p-7 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username Admin</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="loginUser" type="text" required autocomplete="username" placeholder="Masukkan username" class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition" />
+            <button id="btnTogglePass" type="button" aria-label="Tampilkan Sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
+          <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
+            <input id="loginRemember" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Ingat sesi masuk</span>
+          </label>
+          <span class="text-[11px] text-slate-400">brahmafredy-star/PAK-DWISMAN</span>
+        </div>
+
+        <div id="loginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+          Username atau kata sandi salah.
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Masuk ke Aplikasi</span>
+        </button>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-[11px] text-slate-500 flex items-center justify-between">
+          <span>Akses Default Admin:</span>
+          <span class="font-mono font-semibold text-slate-700">admin / dwisman2026</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
     <!-- Mobile Header -->
     <header class="no-print lg:hidden sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -118,18 +181,21 @@
 
       </div>
 
-      <!-- Import Excel Trigger -->
-      <div class="p-4 border-t border-slate-100 space-y-2">
+      <!-- Import Excel & Admin Session -->
+      <div class="p-4 border-t border-slate-100 space-y-2.5">
         <label class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition text-xs font-semibold text-slate-700">
           <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
           <span>Impor Excel Pegawai</span>
           <input id="excelUploadInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
         </label>
-        <p class="text-[10px] text-slate-400 text-center">Mendukung format pegawai PNS (.xlsx)</p>
-        <div id="autoSaveBadge" class="flex items-center justify-center gap-1.5 text-[10px] text-emerald-600 font-medium pt-1">
+        <div id="autoSaveBadge" class="flex items-center justify-center gap-1.5 text-[10px] text-emerald-600 font-medium">
           <i data-lucide="check-circle-2" class="w-3 h-3"></i>
           <span>Tersimpan otomatis di browser</span>
         </div>
+        <button id="btnLogoutAdmin" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-rose-200/80 bg-rose-50/50 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Keluar Admin</span>
+        </button>
       </div>
     </aside>
 
@@ -160,6 +226,45 @@
 
       <!-- VIEW 1: DAFTAR PEGAWAI PNS -->
       <section id="view-employees" class="no-print space-y-4 animate-fade-in">
+        <!-- Modern KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 uppercase">Total Pegawai</div>
+              <div id="kpiTotalEmp" class="text-xl font-bold text-slate-900">26</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="arrow-up-circle" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 uppercase">Bisa Naik Pangkat</div>
+              <div id="kpiNaikPangkat" class="text-xl font-bold text-emerald-600">0</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 uppercase">Bisa Naik Jenjang</div>
+              <div id="kpiNaikJenjang" class="text-xl font-bold text-violet-600">0</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <i data-lucide="database" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 uppercase">Data Tersimpan</div>
+              <div class="text-xs font-bold text-slate-700 mt-1">Auto-Sync Lokal</div>
+            </div>
+          </div>
+        </div>
         <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col sm:flex-row gap-3">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -285,6 +390,10 @@
               </div>
             </div>
             <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="col-span-2">
+                <label class="block font-semibold text-slate-600 mb-1">PAK Integrasi Tahun 2023 (Sinkron Otomatis ke Periodik &amp; Kumulatif)</label>
+                <input id="inpPakIntegrasiTahunan" type="number" step="0.001" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/30 font-semibold text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+              </div>
               <div>
                 <label class="block font-semibold text-slate-600 mb-1">Predikat Kinerja</label>
                 <select id="inpPredikat" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
@@ -399,6 +508,20 @@
             </table>
           </div>
         </div>
+
+        <!-- Simpan Seluruh Inputan PAK -->
+        <div class="bg-white rounded-2xl border border-indigo-200/80 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs text-slate-600">
+            <span class="font-bold text-slate-900 block text-sm">Simpan Penyusunan PAK</span>
+            <span>Simpan seluruh inputan PAK pegawai ini agar tampil di dasbor depan dan siap dicetak kapan saja.</span>
+          </div>
+          <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+            <button id="btnSavePakAll" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Simpan PAK</span>
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- VIEW 3: PRATINJAU & CETAK 3 DOKUMEN -->
@@ -423,6 +546,10 @@
             <button id="btnPrintAll" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition">
               <i data-lucide="files" class="w-4 h-4"></i>
               <span>Cetak Semua (3 Lembar)</span>
+            </button>
+            <button id="btnSavePdfAll" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Simpan PDF A4 (3 Lembar)</span>
             </button>
           </div>
         </div>
@@ -672,8 +799,15 @@
       const minJenjang = getMinimalAkJenjang(emp.golongan);
       const diff = totalKum - minPangkat;
       const diffJenjang = totalKum - minJenjang;
+      const integRow = (pak.periodikRows || []).find(r => /integrasi/i.test(String(r.periode || '')));
+      const akIntegrasi = integRow ? (Number(integRow.ak) || 0) : (Number(pak.akKonvLama) || 0);
+      const akKonversi = Number(pak.akKonvBaru) || 0;
+      const isSaved = Boolean(pak.isSaved || state.pakRecords[emp.nip]);
       return {
         totalKum,
+        akIntegrasi,
+        akKonversi,
+        isSaved,
         minPangkat,
         diff,
         canPromote: diff >= 0,
@@ -835,6 +969,20 @@
     function renderAll() {
       const emp = getActiveEmployee();
       document.getElementById('badgeEmpCount').textContent = state.employees.length;
+      const kpiTotalEl = document.getElementById('kpiTotalEmp');
+      const kpiPangkatEl = document.getElementById('kpiNaikPangkat');
+      const kpiJenjangEl = document.getElementById('kpiNaikJenjang');
+      if (kpiTotalEl) {
+        kpiTotalEl.textContent = state.employees.length;
+        let pCount = 0, jCount = 0;
+        state.employees.forEach(e => {
+          const st = getPromotionStatus(e);
+          if (st.canPromote) pCount++;
+          if (st.canPromoteJenjang) jCount++;
+        });
+        kpiPangkatEl.textContent = pCount;
+        kpiJenjangEl.textContent = jCount;
+      }
 
 
       const titles = {
@@ -900,6 +1048,15 @@
             </td>
             <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(emp.jabatan)}</td>
             <td class="py-3 px-3 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${promo.isSaved ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                  <i data-lucide="${promo.isSaved ? 'check-circle-2' : 'file-text'}" class="w-2.5 h-2.5"></i>
+                  <span>${promo.isSaved ? 'PAK Tersimpan' : 'Draft Awal'}</span>
+                </span>
+                <span class="text-[10.5px] text-slate-600 font-medium">
+                  Int: <strong>${formatNumId(promo.akIntegrasi)}</strong> &bull; Konv: <strong>${formatNumId(promo.akKonversi)}</strong>
+                </span>
+              </div>
               <div>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${promo.canPromote ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">
                   <i data-lucide="${promo.canPromote ? 'arrow-up-circle' : 'clock'}" class="w-3 h-3"></i>
@@ -955,6 +1112,8 @@
       document.getElementById('inpPenilaiNama').value = pak.penilaiNama;
       document.getElementById('inpPenilaiNip').value = pak.penilaiNip;
 
+      const integRow = (pak.periodikRows || []).find(r => /integrasi/i.test(String(r.periode || '')));
+      document.getElementById('inpPakIntegrasiTahunan').value = integRow ? (Number(integRow.ak) || 0) : (Number(pak.akKonvLama) || 0);
       document.getElementById('inpPredikat').value = pak.predikat;
       document.getElementById('inpBulanProporsi').value = pak.bulanProporsi;
       document.getElementById('inpKoefisien').value = pak.koefisien;
@@ -1015,6 +1174,30 @@
         pak.periodikRows.sort((a, b) => Number(a.tahun) - Number(b.tahun));
       }
 
+      syncPeriodikToKumulatif();
+    }
+
+    function syncPakIntegrasiFromTahunan(val) {
+      const pak = getActivePak();
+      const num = Number(val) || 0;
+      const idx = pak.periodikRows.findIndex(r => /integrasi/i.test(String(r.periode || '')));
+      if (num > 0) {
+        const integObj = {
+          tahun: '2023',
+          periode: 'Angka Kredit Integrasi',
+          predikat: '-',
+          prosentase: '-',
+          koefisien: '-',
+          ak: num
+        };
+        if (idx !== -1) pak.periodikRows[idx] = integObj;
+        else pak.periodikRows.unshift(integObj);
+      } else if (idx !== -1) {
+        pak.periodikRows.splice(idx, 1);
+      }
+      pak.akKonvLama = num;
+      const inpLama = document.getElementById('inpAkKonvLama');
+      if (inpLama) inpLama.value = num;
       syncPeriodikToKumulatif();
     }
 
@@ -1183,7 +1366,7 @@
           </table>
           ${renderSignatureAndTembusan(emp, pak, false)}
         `;
-      } else if (state.activeDocTab === 'periodik') {
+      } else if (tabName === 'periodik') {
         const total = pak.periodikRows.reduce((s, r) => s + (Number(r.ak) || 0), 0);
         return `
           ${kopSuratHtml}
@@ -1424,6 +1607,165 @@
       }
     }
 
+    async function saveAllToPdf() {
+      const h2c = window.html2canvas;
+      const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+      if (typeof h2c !== 'function' || typeof JsPdfCtor !== 'function') {
+        showToast('Library PDF belum siap, beralih ke dialog cetak.', true);
+        printDocuments(true);
+        return;
+      }
+
+      const emp = getActiveEmployee();
+      const safeName = (emp.nama || 'Pegawai').replace(/[^a-zA-Z0-9]+/g, '_');
+      const prevScrollX = window.scrollX || 0;
+      const prevScrollY = window.scrollY || 0;
+
+      // Scroll ke (0,0) agar html2canvas menangkap koordinat elemen secara utuh tanpa offset
+      window.scrollTo(0, 0);
+
+      // Container absolute di (0,0) dalam aliran dokumen normal (bukan position:fixed)
+      const stage = document.createElement('div');
+      stage.style.cssText = 'position:absolute;left:0;top:0;width:740px;background:#ffffff;z-index:9998;margin:0;padding:0;';
+
+      const loadingCover = document.createElement('div');
+      loadingCover.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.55);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;';
+      loadingCover.innerHTML = `
+        <div style="background:#ffffff;padding:20px 28px;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,0.25);text-align:center;font-family:Inter,sans-serif;max-width:340px;">
+          <div style="font-size:14px;font-weight:700;color:#0f172a;margin-bottom:6px;">Menyusun PDF A4 (3 Lembar)</div>
+          <div id="pdfProgressText" style="font-size:12px;color:#475569;">Menyiapkan dokumen...</div>
+        </div>
+      `;
+
+      const styleEl = document.createElement('style');
+      styleEl.textContent = `
+        .pdf-a4-sheet {
+          position: relative;
+          width: 740px;
+          margin: 0;
+          padding: 16px 22px;
+          background: #ffffff;
+          color: #000000;
+          font-family: 'Times New Roman', Times, serif;
+          letter-spacing: 0 !important;
+          word-spacing: normal !important;
+          box-sizing: border-box;
+        }
+        .pdf-a4-sheet .doc-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-bottom: 6px;
+        }
+        .pdf-a4-sheet .doc-table th,
+        .pdf-a4-sheet .doc-table td {
+          border: 1px solid #334155;
+          padding: 3px 6px;
+          font-size: 11px;
+          line-height: 1.25;
+          vertical-align: top;
+        }
+        .pdf-a4-sheet .doc-table-noborder td {
+          border: none;
+          padding: 2px 6px;
+          font-size: 11.5px;
+          vertical-align: top;
+        }
+        .pdf-a4-sheet img {
+          width: 100%;
+          max-width: 100%;
+          height: auto;
+          display: block;
+          margin: 0 auto;
+        }
+        .pdf-a4-sheet del {
+          text-decoration: line-through;
+        }
+      `;
+
+      const sheets = [
+        { key: 'tahunan', label: '1/3 Konversi Predikat (Tahunan)' },
+        { key: 'periodik', label: '2/3 Akumulasi AK (Periodik)' },
+        { key: 'kumulatif', label: '3/3 Penetapan AK (Kumulatif)' }
+      ];
+
+      document.body.appendChild(stage);
+      document.body.appendChild(loadingCover);
+
+      try {
+        const progressEl = document.getElementById('pdfProgressText');
+        const canvases = [];
+
+        for (let i = 0; i < sheets.length; i++) {
+          if (progressEl) progressEl.textContent = `Memproses ${sheets[i].label}...`;
+          stage.innerHTML = '';
+          stage.appendChild(styleEl);
+
+          const sheetEl = document.createElement('div');
+          sheetEl.className = 'pdf-a4-sheet';
+          sheetEl.innerHTML = buildDocumentHtml(sheets[i].key);
+          stage.appendChild(sheetEl);
+
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+          await new Promise(r => setTimeout(r, 200));
+
+          const imgs = sheetEl.querySelectorAll('img');
+          await Promise.all(Array.from(imgs).map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+
+          window.scrollTo(0, 0);
+          const targetW = sheetEl.offsetWidth || 740;
+          const targetH = sheetEl.scrollHeight || sheetEl.offsetHeight;
+
+          const canvas = await h2c(sheetEl, {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: '#ffffff',
+            x: 0,
+            y: 0,
+            width: targetW,
+            height: targetH,
+            scrollX: 0,
+            scrollY: 0
+          });
+          canvases.push(canvas);
+        }
+
+        const pdf = new JsPdfCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        const pageW = 210;
+        const pageH = 297;
+        const marginX = 8;
+        const marginY = 8;
+        const maxW = pageW - marginX * 2; // 194mm
+        const maxH = pageH - marginY * 2; // 281mm
+
+        canvases.forEach((canvas, idx) => {
+          if (idx > 0) pdf.addPage('a4', 'portrait');
+          const imgData = canvas.toDataURL('image/jpeg', 0.98);
+          let renderW = maxW;
+          let renderH = (canvas.height * renderW) / canvas.width;
+          if (renderH > maxH) {
+            renderH = maxH;
+            renderW = (canvas.width * renderH) / canvas.height;
+          }
+          const offsetX = (pageW - renderW) / 2;
+          pdf.addImage(imgData, 'JPEG', offsetX, marginY, renderW, renderH);
+        });
+
+        pdf.save(`PAK_${safeName}_A4_3_Lembar.pdf`);
+        showToast(`File PAK_${safeName}_A4_3_Lembar.pdf (3 lembar A4 utuh) berhasil disimpan.`);
+      } catch (err) {
+        console.error('PDF export error:', err);
+        showToast('Gagal membuat PDF otomatis, membuka dialog cetak.', true);
+        printDocuments(true);
+      } finally {
+        stage.remove();
+        loadingCover.remove();
+        window.scrollTo(prevScrollX, prevScrollY);
+      }
+    }
+
     // =====================================================
     // EXPORT EXCEL (.XLSX) 3 SHEETS
     // =====================================================
@@ -1517,9 +1859,69 @@
     // =====================================================
     // EVENT LISTENERS
     // =====================================================
+    const AUTH_KEY = 'pak_dwisman_admin_session_v1';
+    const ADMIN_CREDENTIALS = { user: 'admin', pass: 'dwisman2026' };
+
+    function checkAuthSession() {
+      try {
+        return localStorage.getItem(AUTH_KEY) === '1' || sessionStorage.getItem(AUTH_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function applyAuthUI(isLoggedIn) {
+      const loginEl = document.getElementById('loginScreen');
+      const shellEl = document.getElementById('appShell');
+      if (isLoggedIn) {
+        loginEl.classList.add('hidden');
+        shellEl.classList.remove('hidden');
+      } else {
+        loginEl.classList.remove('hidden');
+        shellEl.classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       loadStorage();
       renderAll();
+      applyAuthUI(checkAuthSession());
+
+      document.getElementById('btnTogglePass').addEventListener('click', () => {
+        const inp = document.getElementById('loginPass');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = document.getElementById('loginUser').value.trim();
+        const p = document.getElementById('loginPass').value;
+        const remember = document.getElementById('loginRemember').checked;
+        const errEl = document.getElementById('loginError');
+
+        if (u === ADMIN_CREDENTIALS.user && p === ADMIN_CREDENTIALS.pass) {
+          errEl.classList.add('hidden');
+          try {
+            if (remember) localStorage.setItem(AUTH_KEY, '1');
+            else sessionStorage.setItem(AUTH_KEY, '1');
+          } catch (err) {}
+          applyAuthUI(true);
+          showToast('Selamat datang, Admin DWISMAN.');
+        } else {
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btnLogoutAdmin').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(AUTH_KEY);
+          sessionStorage.removeItem(AUTH_KEY);
+        } catch (err) {}
+        document.getElementById('loginForm').reset();
+        applyAuthUI(false);
+        showToast('Anda telah keluar dari sesi Admin.');
+      });
 
       const sidebar = document.getElementById('sidebar');
       const overlay = document.getElementById('mobileNavOverlay');
@@ -1548,6 +1950,7 @@
       });
       document.getElementById('btnPrintDoc').addEventListener('click', () => printDocuments(false));
       document.getElementById('btnPrintAll').addEventListener('click', () => printDocuments(true));
+      document.getElementById('btnSavePdfAll').addEventListener('click', saveAllToPdf);
       document.getElementById('btnExportXlsx').addEventListener('click', exportPakToExcel);
 
       document.getElementById('searchEmpInput').addEventListener('input', (e) => {
@@ -1660,6 +2063,21 @@
         if (elId === 'inpPredikat') {
           document.getElementById(elId).addEventListener('change', handler);
         }
+      });
+
+      document.getElementById('inpPakIntegrasiTahunan').addEventListener('input', (e) => {
+        syncPakIntegrasiFromTahunan(e.target.value);
+      });
+
+      document.getElementById('btnSavePakAll').addEventListener('click', () => {
+        const emp = getActiveEmployee();
+        const pak = getActivePak();
+        pak.isSaved = true;
+        pak.savedAt = new Date().toISOString();
+        state.pakRecords[emp.nip] = pak;
+        saveStorage();
+        renderAll();
+        showToast(`Seluruh inputan PAK ${getFullName(emp)} berhasil disimpan!`);
       });
 
       document.getElementById('yearButtonsGroup').addEventListener('click', (e) => {
@@ -2045,7 +2463,7 @@
           const rows = [];
           if (pakIntegrasi > 0) {
             rows.push({
-              tahun: '2022',
+              tahun: '2023',
               periode: 'Angka Kredit Integrasi',
               predikat: '-',
               prosentase: '-',
